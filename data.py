@@ -282,6 +282,124 @@ def build_tokenized_dataset(
     return tokenized_examples
 
 
+def flatten_tokenized_dataset(
+    tokenized_examples: List[Dict[str, Any]],
+    sep_token_id: int,
+) -> Dict[str, torch.Tensor]:
+    """
+    Flatten variable-length examples into a single token stream.
+
+    We insert one separator token between examples and keep its target ignored,
+    so random block sampling can span boundaries without introducing supervised
+    cross-example targets.
+    """
+    all_input_ids: List[int] = []
+    all_labels: List[int] = []
+
+    for i, ex in enumerate(tokenized_examples):
+        all_input_ids.extend(ex["input_ids"])
+        all_labels.extend(ex["labels"])
+
+        if i < len(tokenized_examples) - 1:
+            all_input_ids.append(sep_token_id)
+            all_labels.append(IGNORE_INDEX)
+
+    if not all_input_ids:
+        raise ValueError("Cannot flatten empty tokenized dataset.")
+
+    return {
+        "data": torch.tensor(all_input_ids, dtype=torch.long),
+        "targets": torch.tensor(all_labels, dtype=torch.long),
+    }
+
+
+def get_batch(
+    split: str,
+    train_data: torch.Tensor,
+    val_data: torch.Tensor,
+    train_targets: torch.Tensor,
+    val_targets: torch.Tensor,
+    block_size: int,
+    batch_size: int,
+    device: str | torch.device,
+    rank: int = 0,
+    world_size: int = 1,
+    generator: torch.Generator | None = None,
+    max_resample_tries: int = 32,
+) -> Dict[str, torch.Tensor]:
+    """
+    Sample random contiguous blocks from flattened train/val streams.
+
+    input_ids are taken from the token stream, labels from the masked target
+    stream so user tokens remain IGNORE_INDEX.
+    """
+    data_source = train_data if split == "train" else val_data
+    target_source = train_targets if split == "train" else val_targets
+
+    if len(data_source) <= block_size:
+        raise ValueError(
+            f"{split} stream too short for block_size={block_size}: len={len(data_source)}"
+        )
+
+    max_start = len(data_source) - block_size
+    if world_size > 1:
+        shard_span = max_start // world_size
+        if shard_span < 1:
+            raise ValueError(
+                f"{split} stream too short for world_size={world_size} and block_size={block_size}"
+            )
+        shard_start = rank * shard_span
+        shard_end = max_start if rank == world_size - 1 else (rank + 1) * shard_span
+    else:
+        shard_start = 0
+        shard_end = max_start
+
+    ix = torch.randint(
+        low=shard_start,
+        high=shard_end,
+        size=(batch_size,),
+        generator=generator,
+    )
+
+    # Keep resampling rows that have no supervised targets at all.
+    windows_x: List[torch.Tensor] = []
+    windows_y: List[torch.Tensor] = []
+    for i in ix.tolist():
+        start = i
+        y_window = target_source[start: start + block_size]
+
+        if (y_window != IGNORE_INDEX).any():
+            x_window = data_source[start: start + block_size]
+            windows_x.append(x_window)
+            windows_y.append(y_window)
+            continue
+
+        found = False
+        for _ in range(max_resample_tries):
+            start = int(torch.randint(shard_start, shard_end, (1,), generator=generator).item())
+            y_window = target_source[start: start + block_size]
+            if (y_window != IGNORE_INDEX).any():
+                x_window = data_source[start: start + block_size]
+                windows_x.append(x_window)
+                windows_y.append(y_window)
+                found = True
+                break
+
+        if not found:
+            raise RuntimeError(
+                f"Unable to sample a non-empty target window after {max_resample_tries} retries "
+                f"for split='{split}'."
+            )
+
+    x = torch.stack(windows_x)
+    y = torch.stack(windows_y)
+
+    return {
+        "input_ids": x.to(device),
+        "labels": y.to(device),
+    }
+
+
 # =========================================================
 # 5. Collator for dynamic padding
 # =========================================================
@@ -357,12 +475,25 @@ def prepare_oasst1_for_sft(
         train_on_all_assistant_tokens=train_on_all_assistant_tokens,
     )
 
+    sep_token_id = tokenizer.eos_token_id
+    if sep_token_id is None:
+        sep_token_id = tokenizer.pad_token_id
+    if sep_token_id is None:
+        raise ValueError("Tokenizer must have eos_token_id or pad_token_id")
+
+    train_flat = flatten_tokenized_dataset(train_tokenized, sep_token_id=sep_token_id)
+    val_flat = flatten_tokenized_dataset(val_tokenized, sep_token_id=sep_token_id)
+
     return {
         "tokenizer": tokenizer,
         "train_examples": train_examples,
         "val_examples": val_examples,
         "train_tokenized": train_tokenized,
         "val_tokenized": val_tokenized,
+        "train_data": train_flat["data"],
+        "train_targets": train_flat["targets"],
+        "val_data": val_flat["data"],
+        "val_targets": val_flat["targets"],
     }
 
 
