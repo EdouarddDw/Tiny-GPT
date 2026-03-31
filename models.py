@@ -201,8 +201,15 @@ class MiniLLM(nn.Module):
 
         loss = None
         if targets is not None:
-            logits_flat = logits.reshape(B * T, self.config.vocab_size)
-            targets_flat = targets.reshape(B * T)
+            # Standard causal LM objective: predict token t+1 from positions up to t.
+            if T < 2:
+                raise ValueError("Need sequence length >= 2 when targets are provided")
+
+            logits_shifted = logits[:, :-1, :].contiguous()   # (B, T-1, vocab_size)
+            targets_shifted = targets[:, 1:].contiguous()     # (B, T-1)
+
+            logits_flat = logits_shifted.view(-1, self.config.vocab_size)
+            targets_flat = targets_shifted.view(-1)
             loss = F.cross_entropy(logits_flat, targets_flat, ignore_index=-100)
 
         return logits, loss

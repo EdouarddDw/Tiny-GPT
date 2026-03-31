@@ -1,9 +1,14 @@
 from __future__ import annotations
+
 import json
 import math
+import os
 import random
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
 import torch
-from typing import Dict, Any
+import torch.distributed as dist
 from datasets import Dataset
 
 
@@ -110,5 +115,39 @@ def decode_sample(tokenizer, token_ids: torch.Tensor) -> str:
 def save_json(path: Path, obj: Dict[str, Any]) -> None:
     with open(path, "w", encoding="utf 8") as f:
         json.dump(obj, f, indent=2)
+
+
+def distributed_env() -> Dict[str, int | bool]:
+    world_size = int(os.environ.get("WORLD_SIZE", "1"))
+    rank = int(os.environ.get("RANK", "0"))
+    local_rank = int(os.environ.get("LOCAL_RANK", "0"))
+    is_distributed = world_size > 1
+    return {
+        "is_distributed": is_distributed,
+        "world_size": world_size,
+        "rank": rank,
+        "local_rank": local_rank,
+    }
+
+
+def is_main_process(rank: int) -> bool:
+    return rank == 0
+
+
+def ddp_reduce_sum(value: float, device: torch.device, enabled: bool) -> float:
+    tensor = torch.tensor(value, dtype=torch.float32, device=device)
+    if enabled:
+        dist.all_reduce(tensor, op=dist.ReduceOp.SUM)
+    return float(tensor.item())
+
+
+def ddp_barrier(enabled: bool) -> None:
+    if enabled:
+        dist.barrier()
+
+
+def ddp_cleanup(enabled: bool) -> None:
+    if enabled and dist.is_initialized():
+        dist.destroy_process_group()
 
 
