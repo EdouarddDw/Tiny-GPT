@@ -16,9 +16,9 @@ from utils import get_device
 # Configuration
 # ============================================================
 
-CHECKPOINT_PATH = Path("out/checkpoints/best.pt")
-TOKENIZER_DIR = Path("out/tokenizer")
-TOKENIZER_JSON_PATH = Path("out/tokenizer/tokenizer.json")
+CHECKPOINT_PATH = Path("runs/chatbot/first_real_ddp_run/checkpoints/best.pt")
+TOKENIZER_DIR = Path("runs/chatbot/first_real_ddp_run/tokenizer")
+TOKENIZER_JSON_PATH = Path("runs/chatbot/first_real_ddp_run/tokenizer/tokenizer.json")
 MAX_INPUT_CHARS = 2000  # hard character-level cap on user input
 
 # ============================================================
