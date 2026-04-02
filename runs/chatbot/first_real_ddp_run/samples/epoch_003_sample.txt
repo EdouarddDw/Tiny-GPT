@@ -1,0 +1,34 @@
+INPUT IDS DECODED
+
+ learns to make predictions based on that input-output mapping.
+
+During the training process, the algorithm uses this labeled data to build a model that can accurately predict the correct output for new, unseen input data. The algorithm tries to find patterns in the data that will enable it to make accurate predictions when given new data.
+
+Some common examples of supervised learning include image classification, language translation, and speech recognition.
+<|endoftext|><|user|>
+Tell me about ML, machine learning. All about it.
+<|assistant|>
+Machine learning is a branch of artificial intelligence (AI) and computer science which focuses on the use of data and algorithms to imitate the way that humans learn, gradually improving its accuracy. 
+
+Machine learning is an important component of the growing field of data science. The basic concept of machine learning in data science involves using statistical learning and optimization methods that let computers analyze datasets and identify patterns through the use of statistical methods. Algorithms are trained to make classifications or predictions, and to uncover insights in data mining. These insights subsequently drive decision making within applications and businesses. 
+
+Machine learning algorithms are typically created using frameworks that accelerate solution development, such as TensorFlow and PyTorch.
+
+The typical supervised machine learning algorithm consists of roughly three components:
+1. A decision process: A recipe of calculations or other steps that takes in the data and “guesses” what kind of pattern your algorithm is looking to find.
+2. An error function: A method of measuring how good the guess was by comparing it to known examples (when they are available). Did the decision process get it right? If not, how do you quantify “how bad” the miss was?
+3. An updating or optimization process: A method in which the algorithm looks at the miss and then updates how the decision process comes to the final decision, so next time the miss won’t be as great.
+
+I hope this answers your question.
+<|user|>
+What does supervised in the context of Machine Learning mean?
+<|assistant|>
+Supervised in the context of Machine Learning means that the model is trained on labeled data which means that an expected or desired output is known (labeled) for the inputs in the training data.
+<|endoftext|><|user|>
+Tell me about ML, machine learning. All about it.
+<|assistant|>
+Machine learning is a branch of artificial intelligence (AI) and computer science which focuses on the use of data and algorithms to imitate the way that humans learn, gradually improving its accuracy
+
+LABEL IDS
+
+[22974, 284, 787, 16277, 1912, 319, 326, 5128, 12, 22915, 16855, 13, 198, 198, 7191, 262, 3047, 1429, 11, 262, 11862, 3544, 428, 15494, 1366, 284, 1382, 257, 2746, 326, 460, 14351, 4331, 262, 3376, 5072, 329, 649, 11, 29587, 5128, 1366, 13, 383, 11862, 8404, 284, 1064, 7572, 287, 262, 1366, 326, 481, 7139, 340, 284, 787, 7187, 16277, 618, 1813, 649, 1366, 13, 198, 198, 4366, 2219, 6096, 286, 28679, 4673, 2291, 2939, 17923, 11, 3303, 11059, 11, 290, 4046, 9465, 13, 198, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, 12442, 16149, 287, 262, 4732, 286, 10850, 18252, 1724, 326, 262, 2746, 318, 8776, 319, 15494, 1366, 543, 1724, 326, 281, 2938, 393, 10348, 5072, 318, 1900, 357, 18242, 276, 8, 329, 262, 17311, 287, 262, 3047, 1366, 13, 198, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100]

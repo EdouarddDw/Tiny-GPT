@@ -1,0 +1,32 @@
+INPUT IDS DECODED
+
+sql);
+console.log(graphqlQuery);
+```
+
+This script parses a simple SQL SELECT statement and generates a corresponding GraphQL query. Keep in mind that this is a very basic example and might not work for more complex SQL statements.
+
+For real-world applications, you might want to consider using a library or tool specifically designed for this task, such as Hasura or PostGraphile, which can generate GraphQL schemas and queries from a PostgreSQL database.
+<|user|>
+Is there any SQL parser (library, framework,... etc) in JS?
+<|assistant|>
+I understand that you would like to convert SQL queries into GraphQL queries using existing tools or libraries, with a generic solution that is applicable to various databases, but also considering that some tools might work better for specific databases.
+
+To accomplish this goal, I recommend using an existing library or tool to first parse the SQL query and then convert the parsed query into a GraphQL query. For<|endoftext|><|user|>
+INSERT INTO `secutiry`.`access` (`userId`, `appRoleId`) VALUES
+('423054', '1'),  modifícalo para que pueda buscar todos los id que tiene el rol 1
+<|assistant|>
+Para buscar todos los 'userId' asociados al 'appRoleId' igual a 1, se puede utilizar la cláusula 'WHERE' en una consulta 'SELECT'. La consulta se vería así:
+
+SELECT userId FROM security.access WHERE appRoleId = '1';
+
+Esto buscará todos los 'userId' que tienen un 'appRoleId' igual a 1 en la tabla'security.access'. No es necesario modificar la consulta original de inserción.
+<|endoftext|><|user|>
+INSERT INTO `secutiry`.`access` (`userId`, `appRoleId`) VALUES
+('423054', '1'),  modifícalo para que pueda buscar todos los id que tiene el rol 1
+<|assistant|>
+Para buscar todos los 'userId' asociados al 'appRoleId' igual a 1, se puede utilizar la cláusula 'WHERE' en una consulta 'SELECT'. La consulta se vería así:
+
+LABEL IDS
+
+[-100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, 40, 1833, 326, 345, 561, 588, 284, 10385, 16363, 20743, 656, 29681, 9711, 20743, 1262, 4683, 4899, 393, 12782, 11, 351, 257, 14276, 4610, 326, 318, 9723, 284, 2972, 20083, 11, 475, 635, 6402, 326, 617, 4899, 1244, 670, 1365, 329, 2176, 20083, 13, 198, 198, 2514, 9989, 428, 3061, 11, 314, 4313, 1262, 281, 4683, 5888, 393, 2891, 284, 717, 21136, 262, 16363, 12405, 290, 788, 10385, 262, 44267, 12405, 656, 257, 29681, 9711, 12405, 13, 1114, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, 47, 3301, 1323, 7718, 284, 37427, 22346, 705, 7220, 7390, 6, 355, 1733, 22484, 435, 705, 1324, 47445, 7390, 6, 45329, 723, 257, 352, 11, 384, 279, 1739, 68, 7736, 528, 283, 8591, 537, 6557, 385, 4712, 705, 47357, 6, 551, 555, 64, 5725, 64, 705, 46506, 4458, 4689, 5725, 64, 384, 3326, 29690, 355, 8836, 25, 198, 198, 46506, 2836, 7390, 16034, 2324, 13, 15526, 33411, 598, 47445, 7390, 796, 705, 16, 17020, 198, 198, 22362, 78, 1323, 7718, 6557, 284, 37427, 22346, 705, 7220, 7390, 6, 8358, 256, 2013, 268, 555, 705, 1324, 47445, 7390, 6, 45329, 723, 257, 352, 551, 8591, 7400, 5031, 705, 12961, 13, 15526, 4458, 1400, 1658, 497, 728, 4982, 953, 811, 283, 8591, 5725, 64, 2656, 390, 1035, 263, 979, 18840, 13, 198, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100]
