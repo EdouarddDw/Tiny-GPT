@@ -1,0 +1,22 @@
+{
+  "run_name": "chatbot_20260329_180455",
+  "seed": 42,
+  "device": "cuda",
+  "tokenizer_name": "gpt2",
+  "batch_size": 2,
+  "epochs": 5,
+  "lr": 0.0003,
+  "weight_decay": 0.01,
+  "beta1": 0.9,
+  "beta2": 0.95,
+  "grad_clip": 1.0,
+  "block_size": 256,
+  "n_embd": 384,
+  "n_head": 6,
+  "n_layer": 6,
+  "dropout": 0.1,
+  "train_on_all_assistant_tokens": true,
+  "snapshot_every": 10000,
+  "log_every": 50,
+  "eval_max_batches": null
+}
