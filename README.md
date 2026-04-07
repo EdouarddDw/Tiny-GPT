@@ -7,9 +7,11 @@ Main question investigated:
 How does a small GPT-style model learn to generate chat responses, and what do hidden-state and attention analyses reveal about its behavior?
 
 Main findings (short):
-- Training converges steadily over 5 epochs on the saved run (train loss 4.52 -> 2.65, val loss 3.96 -> 3.39).
-- Token-level validation accuracy improves from about 0.31 to about 0.41.
-- Layer-wise analyses show representation refinement through the stack, with stronger confidence and clearer token preferences in later layers.
+- Showed that generation quality stayed limited: outputs were often vague, repetitive, or incoherent across temperature settings.  ￼
+
+- Found that internal representations were built progressively across layers, with the strongest updates near the first and final stages of the network.  ￼
+
+- Logit lens and attention analysis suggested that meaningful predictions emerged mainly in the last layers, while attention relied mostly on local context and a few important earlier tokens.
 
 ## Setup Instructions
 1. Create and activate a virtual environment:
