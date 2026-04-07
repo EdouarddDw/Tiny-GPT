@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import math
-import os
 import time
 from dataclasses import asdict
 from datetime import datetime
@@ -19,110 +17,26 @@ from torch.utils.tensorboard import SummaryWriter
 from data import get_batch, prepare_oasst1_for_sft
 from models import MiniLLM, ModelConfig
 from utils import (
+    check_parameters_finite,
+    checkpoint_payload,
     count_trainable_params,
     ddp_barrier,
     ddp_cleanup,
     ddp_reduce_sum,
     decode_sample,
     distributed_env,
+    ensure_finite_logits_and_loss,
     get_device,
+    get_batch_metrics,
     global_grad_diagnostics,
+    infer_steps_per_epoch,
     is_main_process,
+    save_checkpoint,
     save_json,
     set_seed,
+    unwrap_model,
+    validate_batch,
 )
-
-IGNORE_INDEX = -100
-
-
-# ============================================================
-# Safety helpers
-# ============================================================
-
-def validate_batch(batch: Dict[str, torch.Tensor], vocab_size: int) -> None:
-    input_ids = batch["input_ids"]
-    labels = batch["labels"]
-
-    if torch.isnan(input_ids.float()).any() or torch.isinf(input_ids.float()).any():
-        raise RuntimeError("input_ids contain NaN or Inf")
-
-    if torch.isnan(labels.float()).any() or torch.isinf(labels.float()).any():
-        raise RuntimeError("labels contain NaN or Inf")
-
-    if input_ids.numel() > 0:
-        input_min = int(input_ids.min().item())
-        input_max = int(input_ids.max().item())
-        if input_min < 0 or input_max >= vocab_size:
-            raise RuntimeError(
-                f"input_ids out of range for vocab_size={vocab_size}: min={input_min}, max={input_max}"
-            )
-
-    valid_mask = labels != IGNORE_INDEX
-    if valid_mask.any():
-        valid_labels = labels[valid_mask]
-        label_min = int(valid_labels.min().item())
-        label_max = int(valid_labels.max().item())
-        if label_min < 0 or label_max >= vocab_size:
-            raise RuntimeError(
-                f"labels out of range for vocab_size={vocab_size}: min={label_min}, max={label_max}"
-            )
-
-
-def ensure_finite_logits_and_loss(
-    logits: torch.Tensor,
-    loss: torch.Tensor | None,
-    batch: Dict[str, torch.Tensor],
-    global_step: int,
-    epoch: int,
-    iteration: int,
-) -> None:
-    if torch.isnan(logits).any() or torch.isinf(logits).any():
-        raise RuntimeError(
-            f"Invalid logits at epoch={epoch}, iter={iteration}, global_step={global_step}. "
-            f"logits_min={logits.min().item():.4e}, logits_max={logits.max().item():.4e}"
-        )
-
-    if loss is None:
-        raise RuntimeError(
-            f"Loss is None at epoch={epoch}, iter={iteration}, global_step={global_step}"
-        )
-
-    if torch.isnan(loss) or torch.isinf(loss):
-        valid_mask = batch["labels"] != IGNORE_INDEX
-        valid_count = int(valid_mask.sum().item())
-        raise RuntimeError(
-            f"Invalid loss at epoch={epoch}, iter={iteration}, global_step={global_step}. "
-            f"valid_target_count={valid_count}"
-        )
-
-
-def check_parameters_finite(model: MiniLLM, epoch: int, iteration: int, global_step: int) -> None:
-    for name, param in model.named_parameters():
-        if torch.isnan(param).any() or torch.isinf(param).any():
-            raise RuntimeError(
-                f"Invalid parameter after optimizer step: {name} at "
-                f"epoch={epoch}, iter={iteration}, global_step={global_step}"
-            )
-
-
-def get_batch_metrics(logits: torch.Tensor, labels: torch.Tensor) -> Dict[str, int]:
-    if logits.size(1) < 2 or labels.size(1) < 2:
-        return {"batch_correct": 0, "batch_tokens": 0}
-
-    logits_shifted = logits[:, :-1, :]
-    labels_shifted = labels[:, 1:]
-
-    valid_mask = labels_shifted != IGNORE_INDEX
-    valid_targets = labels_shifted[valid_mask]
-
-    if valid_targets.numel() == 0:
-        return {"batch_correct": 0, "batch_tokens": 0}
-
-    valid_logits = logits_shifted[valid_mask]
-    preds = valid_logits.argmax(dim=-1)
-    batch_correct = int((preds == valid_targets).sum().item())
-    batch_tokens = int(valid_targets.numel())
-    return {"batch_correct": batch_correct, "batch_tokens": batch_tokens}
 
 
 #=============================================================
@@ -247,46 +161,6 @@ def test_run(
         raise RuntimeError(f"Missing gradients for: {missing}")
 
     model.zero_grad(set_to_none=True)
-
-
-# ============================================================
-# Checkpointing
-# ============================================================
-
-def checkpoint_payload(
-    model: MiniLLM,
-    optimizer: torch.optim.Optimizer,
-    epoch: int,
-    global_step: int,
-    best_val_loss: float,
-    train_metrics: Dict[str, float],
-    val_metrics: Dict[str, float],
-    run_config: Dict[str, Any],
-) -> Dict[str, Any]:
-    return {
-        "model_state_dict": model.state_dict(),
-        "optimizer_state_dict": optimizer.state_dict(),
-        "model_config": asdict(model.config),
-        "epoch": epoch,
-        "global_step": global_step,
-        "best_val_loss": best_val_loss,
-        "train_metrics": train_metrics,
-        "val_metrics": val_metrics,
-        "run_config": run_config,
-    }
-
-
-def save_checkpoint(path: Path, payload: Dict[str, Any]) -> None:
-    torch.save(payload, path)
-
-
-def infer_steps_per_epoch(data_len: int, block_size: int, batch_size: int) -> int:
-    # Approximate one pass over the flattened stream each epoch.
-    return max(1, data_len // (block_size * batch_size))
-
-
-def unwrap_model(model: nn.Module) -> MiniLLM:
-    return model.module if isinstance(model, DDP) else model
 
 
 # ============================================================
