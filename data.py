@@ -4,7 +4,6 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
 import torch
-from torch.utils.data import DataLoader
 
 from datasets import Dataset, load_dataset
 from transformers import AutoTokenizer
@@ -401,45 +400,7 @@ def get_batch(
 
 
 # =========================================================
-# 5. Collator for dynamic padding
-# =========================================================
-
-@dataclass
-class ChatCollator:
-    tokenizer: Any
-
-    def __call__(self, features: List[Dict[str, List[int]]]) -> Dict[str, torch.Tensor]:
-        if not features:
-            raise ValueError("Received an empty batch in ChatCollator.")
-
-        max_len = max(len(f["input_ids"]) for f in features)
-
-        batch_input_ids = []
-        batch_attention_mask = []
-        batch_labels = []
-
-        for f in features:
-            pad_len = max_len - len(f["input_ids"])
-
-            batch_input_ids.append(f["input_ids"] + [self.tokenizer.pad_token_id] * pad_len)
-            batch_attention_mask.append(f["attention_mask"] + [0] * pad_len)
-            batch_labels.append(f["labels"] + [IGNORE_INDEX] * pad_len)
-
-        batch = {
-            "input_ids": torch.tensor(batch_input_ids, dtype=torch.long),
-            "attention_mask": torch.tensor(batch_attention_mask, dtype=torch.long),
-            "labels": torch.tensor(batch_labels, dtype=torch.long),
-        }
-
-        valid_target_count = int((batch["labels"] != IGNORE_INDEX).sum().item())
-        if valid_target_count == 0:
-            raise ValueError("ChatCollator produced a batch with zero valid targets.")
-
-        return batch
-
-
-# =========================================================
-# 6. High level helper
+# 5. High level helper
 # =========================================================
 
 def prepare_oasst1_for_sft(
@@ -497,73 +458,4 @@ def prepare_oasst1_for_sft(
     }
 
 
-def create_dataloaders(
-    train_tokenized: List[Dict[str, Any]],
-    val_tokenized: List[Dict[str, Any]],
-    tokenizer,
-    batch_size: int = 4,
-    num_workers: int = 0,
-):
-    """
-    Create PyTorch dataloaders.
-    """
-    if len(train_tokenized) == 0:
-        raise ValueError("No train examples remain after tokenization/filtering.")
-    if len(val_tokenized) == 0:
-        raise ValueError("No validation examples remain after tokenization/filtering.")
-
-    collator = ChatCollator(tokenizer)
-
-    train_loader = DataLoader(
-        train_tokenized,
-        batch_size=batch_size,
-        shuffle=True,
-        collate_fn=collator,
-        num_workers=num_workers,
-    )
-
-    val_loader = DataLoader(
-        val_tokenized,
-        batch_size=batch_size,
-        shuffle=False,
-        collate_fn=collator,
-        num_workers=num_workers,
-    )
-
-    return train_loader, val_loader
-
-
-def preview_example(example: Dict[str, Any]) -> None:
-    for msg in example["messages"]:
-        print(f"[{msg['role'].upper()}]")
-        print(msg["content"])
-        print()
-
-
-def main():
-    bundle = prepare_oasst1_for_sft(
-        model_name="gpt2",
-        max_length=256,
-        train_on_all_assistant_tokens=True,
-    )
-
-    tokenizer = bundle["tokenizer"]
-    train_loader, val_loader = create_dataloaders(
-        bundle["train_tokenized"],
-        bundle["val_tokenized"],
-        tokenizer=tokenizer,
-        batch_size=2,
-    )
-
-    batch = next(iter(train_loader))
-
-    preview_example(bundle["train_examples"][0])
-    print(batch["input_ids"].shape)
-    print(batch["attention_mask"].shape)
-    print(batch["labels"].shape)
-    print(max(len(x["input_ids"]) for x in bundle["train_tokenized"][: min(1000, len(bundle["train_tokenized"]))]))
-
-
-if __name__ == "__main__":
-    main()
 
